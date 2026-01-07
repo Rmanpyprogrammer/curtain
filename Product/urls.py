@@ -1,10 +1,21 @@
 from django.urls import path, include, re_path
-from .views import *
 from . import views
-from rest_framework import routers
-from azbankgateways.urls import az_bank_gateways_urls
-
-
 urlpatterns = [
-    path('installment_price_calculator/', installment_price_calculator),
+    #Detail
+    re_path(
+            r'product/(?P<main_category>[-\w]+)/(?P<sub_category>[-\w]+)/(?P<slug>[-\w]+)/',
+            views.product_detail, name="ProductDetail"
+    ),
+
+    re_path(
+            r'product/(?P<main_category>[-\w]+)/(?P<sub_category>[-\w]+)/',
+            views.product_category_list, name="ProductDetail"
+    ),
+
+    re_path(
+            r'product/(?P<main_category>[-\w]+)/',
+            views.product_category_list, name="ProductDetail"
+    ),
+    path('installment_price_calculator/', views.installment_price_calculator),
+
 ]

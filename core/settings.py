@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 """
 from datetime import timedelta
 from pathlib import Path
+import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -22,12 +23,17 @@ AUTH_USER_MODEL = 'User.User'
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = 'django-insecure-))w7j3n9$ds8z8a%!#*%h-m&jrq%txt74aejhr39mn*mbgpl59'
-
+DOMAIN =  "curtain.linooxel.com:5042"
 # SECURITY WARNING: don't run with debug turned on in production!
+ALLOWED_HOSTS = [ DOMAIN, 'curtain.linooxel.com' ,'127.0.0.1']
+ALLOWED_ORIGINS = [f'http://{DOMAIN}'] 
+
 DEBUG = True
+CSRF_TRUSTED_ORIGINS = ALLOWED_ORIGINS.copy()
 
-ALLOWED_HOSTS = []
-
+TIME_OUT_TOKEN_SMS_VERIFY     = 120  
+TIME_OUT_TOKEN_SMS_SEND_AGAIN = 240
+TIME_OUT_TOKEN_CAPTCHA = 120 
 
 # Application definition
 
@@ -47,7 +53,7 @@ INSTALLED_APPS = [
     'Functions',
     'Img',
     'Order',
-    'Ui',
+    'ui',
     'User',
     'Product',	
     'django.contrib.admin',
@@ -116,8 +122,8 @@ DATABASES = {
         "NAME": "curtain2",
         "USER": "curtain_user",
         "PASSWORD": "0@pwd@db@1",
-        "HOST": "127.0.0.1",  # یا "localhost"
-        "PORT": "5433",
+        "HOST": "localhost",  # یا "localhost"
+        "PORT": "5432",
     }
 }
 
@@ -144,12 +150,13 @@ CHANNEL_LAYERS = {
     'default': {
         'BACKEND': 'channels_redis.core.RedisChannelLayer',
         'CONFIG': {
-            "hosts": [('127.0.0.1', 6379)],
+            "hosts": [('127.0.0.1', 6380)],
         },
     },
 }
 ###########################################
-CELERY_BROKER_URL = "amqp://root:0%40pwd%40rabitmq%401@localhost:5672/pez"
+# CELERY_BROKER_URL = "amqp://root:0%40pwd%40rabitmq%401@localhost:5672/pez"
+CELERY_BROKER_URL = "redis://127.0.0.1:6379/2"
 CELERY_ACCEPT_CONTENT = ['application/json']
 CELERY_RESULT_SERIALIZER = 'json'
 CELERY_TASK_SERIALIZER = 'json'
@@ -160,22 +167,24 @@ CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
 CELERY_RESULT_EXPIRES = 3600 
 ###########################################
 CACHES = {
-    'default': {
-        'BACKEND': 'django_redis.cache.RedisCache',
-        "LOCATION": "redis://:pezeshket@localhost:6379/0",
-        'OPTIONS': {
-            'CLIENT_CLASS': 'django_redis.client.DefaultClient',
-            'COMPRESSOR': 'django_redis.compressors.zlib.ZlibCompressor',
+    "default": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": "redis://127.0.0.1:6380/0",
+        "OPTIONS": {
+            "CLIENT_CLASS": "django_redis.client.DefaultClient",
+            "COMPRESSOR": "django_redis.compressors.zlib.ZlibCompressor",
         },
-        'TIMEOUT': 300, 
+        "TIMEOUT": 300,
     }
 }
 
+
 #redis
 ##########################################
-
-# Internationalization
-# https://docs.djangoproject.com/en/4.2/topics/i18n/
+CORS_ORIGIN_ALLOW_ALL = True 
+CORS_ALLOWED_ORIGINS = (
+     'HTTP://LOCALHOST:3030',
+ )
 
 LANGUAGE_CODE = 'en-us'
 
@@ -188,8 +197,16 @@ USE_TZ = True
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/4.2/howto/static-files/
+STATIC_URL = '/static/'
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR , "assets")
+    
+]
+STATIC_ROOT = os.path.join(BASE_DIR,"static_cdn","static_root")
 
-STATIC_URL = 'static/'
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.path.join(BASE_DIR,"static_cdn","media_root")
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
